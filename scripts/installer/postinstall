@@ -1,0 +1,13 @@
+#!/bin/bash
+# Launch TuckBar for the logged-in console user right after installation.
+APP="/Applications/TuckBar.app"
+if [ -d "$APP" ]; then
+    CONSOLE_USER=$(stat -f "%Su" /dev/console)
+    if [ -n "$CONSOLE_USER" ] && [ "$CONSOLE_USER" != "root" ]; then
+        UID_NUM=$(id -u "$CONSOLE_USER")
+        launchctl asuser "$UID_NUM" /usr/bin/open -g "$APP" >/dev/null 2>&1 \
+            || sudo -u "$CONSOLE_USER" /usr/bin/open -g "$APP" >/dev/null 2>&1 \
+            || true
+    fi
+fi
+exit 0
